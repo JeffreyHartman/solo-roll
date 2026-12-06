@@ -1,6 +1,6 @@
 # solo-roll — Roadmap
 
-Sub-projects in priority order. Each is self-contained: design → plan → implement → merge. The browser harness, once sub-project 4 of this list, is in [JeffreyHartman/solo-rpg-toolkit](https://github.com/JeffreyHartman/solo-rpg-toolkit). The specs, plans and bug files that this list cites under `docs/` are in that repo too.
+Sub-projects in priority order. Each is self-contained: design → plan → implement → merge. The browser harness is in [JeffreyHartman/solo-rpg-toolkit](https://github.com/JeffreyHartman/solo-rpg-toolkit). The specs, plans and bug files that this list cites under `docs/` are in that repo too.
 
 ---
 

@@ -72,7 +72,7 @@ Edit `data/charts/mythic-fate.json` — add to `likelihoods` array and `threshol
 ### Adding a `solo-roll` subcommand
 1. Add `_cmd_<name>(args)` handler in `src/solo_roll/cli.py`
 2. Register parser in `main()` next to existing subcommands
-3. Add tests in `tests/test_cli.py` using `subprocess.run(["solo-roll", ...])`
+3. Add tests in `tests/test_cli.py` with `_run(...)`, which runs `[sys.executable, "-m", "solo_roll.cli", ...]` so the test reads this checkout and not a `solo-roll` on the PATH
 
 ## Conventions
 
@@ -84,6 +84,8 @@ Edit `data/charts/mythic-fate.json` — add to `likelihoods` array and `threshol
 - JSON output for CLIs: 2-space indent, `json.dumps(payload, indent=2)`
 
 ## Big features go through superpowers
+
+The specs and plans of sub-projects 1 to 7 are in the solo-rpg-toolkit repo. New ones go in this repo's `docs/superpowers/`.
 
 For non-trivial sub-projects (anything in `docs/ROADMAP.md`):
 1. `/superpowers:brainstorming` → design spec in `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
