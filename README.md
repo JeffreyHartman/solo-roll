@@ -1,6 +1,8 @@
-# Solo RPG Toolkit for Claude Code
+# solo-roll
 
 Run a solo tabletop RPG session as a back-and-forth with Claude Code. The toolkit handles dice, oracles, scene tests, and dual-vault note-keeping; you bring the player.
+
+The browser harness, a VTT for solo play with an AI Referee, is in [JeffreyHartman/solo-rpg-toolkit](https://github.com/JeffreyHartman/solo-rpg-toolkit).
 
 ## Quickstart
 
@@ -8,8 +10,8 @@ Three steps. Requires [`uv`](https://docs.astral.sh/uv/) and [`claude`](https://
 
 ```bash
 # 1. Clone and install
-git clone https://github.com/<you>/solo-rpg-toolkit.git ~/git/solo-rpg-toolkit
-cd ~/git/solo-rpg-toolkit && uv tool install --editable .
+git clone https://github.com/JeffreyHartman/solo-roll.git ~/git/solo-roll
+cd ~/git/solo-roll && uv tool install --editable .
 
 # 2. Scaffold a campaign
 solo-campaign "My Campaign" ~/rpg/my-campaign
@@ -21,44 +23,6 @@ cd ~/rpg/my-campaign && claude
 First message to the agent:
 
 > *"Let's start a new Ironsworn campaign with Mythic GME on top. Walk me through character creation, then frame the opening scene."*
-
-## OSE dungeon crawls
-
-A second campaign shape, for running a published old-school dungeon with Claude
-as referee rather than as an oracle:
-
-```bash
-solo-campaign ose "Barrowmaze" ~/rpg/barrowmaze --module "Barrowmaze Complete"
-```
-
-That scaffolds the referee harness, the OSE tables, an empty `dungeon/`, and an
-empty `rules/` that you fill with the OSE procedure files. The toolkit does not
-ship those files, because they quote the OSE books. The `solo-roll` CLI and the
-hooks do not read `rules/`; the referee does. Three layers, kept apart on purpose:
-
-- **Engine**, module- and system-neutral: the three hooks, the statusline, the
-  `referee` subagent, the journaler skill, the output style.
-- **System**, OSE but module-neutral: `rules/`, `data/tables/ose/`.
-- **Module**, per-adventure: `dungeon/`, its own tables, and `module.md`.
-
-`module.md` is the only file that names the adventure. Nothing about it is
-hardcoded in `CLAUDE.md` or the output style.
-
-Then convert the module into `dungeon/` against
-[docs/dungeon-schema.md](docs/dungeon-schema.md). There is no generic
-PDF-to-rooms converter, because every publisher lays out a page differently.
-Write one script per module against the documented schema and the engine works
-unchanged. `tools/extract_prose.py` dumps a page range of a multi-column PDF in
-reading order and is the usual starting point.
-
-### Why the referee cannot read the dungeon
-
-A `PreToolUse` hook denies the main session any read under `dungeon/`, so the key
-reaches it only through the `referee` subagent, which returns what the party
-perceives and nothing else. This is deliberate: a session that has read a room
-key cannot un-know the secret door forty turns later. The same reason drives
-`solo-roll turn`, which runs the clock, the light, the rest counter and the
-wandering check in one call, so no step can be skipped.
 
 ## What `solo-campaign` does
 
