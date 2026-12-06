@@ -258,3 +258,35 @@ def test_list_data_dir_without_tables_subdir(tmp_path):
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload == {"tables": []}
+
+
+def test_roll_sums_several_dice():
+    out = json.loads(_run("roll", "3d6").stdout)
+    assert len(out["rolls"]) == 3
+    assert 3 <= out["total"] <= 18
+
+
+def test_roll_adds_the_modifier():
+    out = json.loads(_run("roll", "1d8+2").stdout)
+    assert out["modifier"] == 2
+    assert 3 <= out["total"] <= 10
+
+
+def test_roll_rejects_garbage():
+    proc = _run("roll", "banana")
+    assert proc.returncode == 1
+    assert "invalid dice" in proc.stderr
+
+
+def test_table_mod_is_added_to_a_2d6_roll(tmp_path):
+    table = {
+        "name": "reaction", "description": "A 2d6 reaction roll.", "dice": "2d6",
+        "ranges": [{"min": -10, "max": 7, "result": "Hostile"}, {"min": 8, "max": 30, "result": "Friendly"}],
+    }
+    (tmp_path / "tables").mkdir()
+    (tmp_path / "tables" / "reaction.json").write_text(json.dumps(table))
+
+    out = json.loads(_run("table", "reaction", "--mod", "2", "--data", str(tmp_path)).stdout)
+
+    assert out["modifier"] == 2
+    assert out["roll"] == out["natural"] + 2

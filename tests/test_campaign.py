@@ -1,5 +1,7 @@
 import json
+import os
 import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -18,13 +20,26 @@ from solo_roll.campaign import (
 )
 
 
+SOLO_CAMPAIGN = [sys.executable, "-m", "solo_roll.campaign"]
+
+
+@pytest.fixture(autouse=True)
+def stub_solo_roll_on_path(tmp_path_factory, monkeypatch):
+    """Put a stub `solo-roll` first on PATH, so `_ensure_solo_roll` in a scaffold subprocess never runs `uv tool install`."""
+    bin_dir = tmp_path_factory.mktemp("bin")
+    stub = bin_dir / "solo-roll"
+    stub.write_text("#!/bin/sh\nexit 0\n")
+    stub.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+
+
 # ---------------------------------------------------------------------------
 # Smoke tests
 # ---------------------------------------------------------------------------
 
 
 def test_campaign_help_runs():
-    result = subprocess.run(["solo-campaign", "--help"], capture_output=True, text=True)
+    result = subprocess.run([*SOLO_CAMPAIGN, "--help"], capture_output=True, text=True)
     assert result.returncode == 0
     assert "Scaffold a new solo RPG campaign folder" in result.stdout
 
@@ -459,7 +474,7 @@ def test_campaign_settings_not_written_without_ironsworn(tmp_path, monkeypatch):
 def test_scaffold_default_voice_injects_default_block(tmp_path):
     target = tmp_path / "camp"
     result = subprocess.run(
-        ["solo-campaign", "Camp", str(target), "--skills", "none"],
+        [*SOLO_CAMPAIGN, "Camp", str(target), "--skills", "none"],
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr
@@ -472,7 +487,7 @@ def test_scaffold_default_voice_injects_default_block(tmp_path):
 def test_scaffold_voice_none_skips_injection(tmp_path):
     target = tmp_path / "camp"
     result = subprocess.run(
-        ["solo-campaign", "Camp", str(target),
+        [*SOLO_CAMPAIGN, "Camp", str(target),
          "--skills", "none", "--voice", "none"],
         capture_output=True, text=True,
     )
@@ -485,7 +500,7 @@ def test_scaffold_voice_none_skips_injection(tmp_path):
 def test_scaffold_unknown_voice_errors(tmp_path):
     target = tmp_path / "camp"
     result = subprocess.run(
-        ["solo-campaign", "Camp", str(target),
+        [*SOLO_CAMPAIGN, "Camp", str(target),
          "--skills", "none", "--voice", "nonsense"],
         capture_output=True, text=True,
     )
@@ -495,7 +510,7 @@ def test_scaffold_unknown_voice_errors(tmp_path):
 
 def test_voice_list_prints_available_voices():
     result = subprocess.run(
-        ["solo-campaign", "voice", "list"],
+        [*SOLO_CAMPAIGN, "voice", "list"],
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr
@@ -507,7 +522,7 @@ def test_voice_list_prints_available_voices():
 def test_voice_apply_inserts_block_when_absent(tmp_path):
     target = tmp_path / "camp"
     subprocess.run(
-        ["solo-campaign", "Camp", str(target),
+        [*SOLO_CAMPAIGN, "Camp", str(target),
          "--skills", "none", "--voice", "none"],
         check=True,
     )
@@ -515,7 +530,7 @@ def test_voice_apply_inserts_block_when_absent(tmp_path):
     assert "<!-- voice:start -->" not in claude_md.read_text()
 
     result = subprocess.run(
-        ["solo-campaign", "voice", "apply", str(target), "default"],
+        [*SOLO_CAMPAIGN, "voice", "apply", str(target), "default"],
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr
@@ -527,7 +542,7 @@ def test_voice_apply_inserts_block_when_absent(tmp_path):
 def test_voice_apply_idempotent(tmp_path):
     target = tmp_path / "camp"
     subprocess.run(
-        ["solo-campaign", "Camp", str(target),
+        [*SOLO_CAMPAIGN, "Camp", str(target),
          "--skills", "none", "--voice", "default"],
         check=True,
     )
@@ -535,7 +550,7 @@ def test_voice_apply_idempotent(tmp_path):
     text_before = claude_md.read_text()
 
     result = subprocess.run(
-        ["solo-campaign", "voice", "apply", str(target), "default"],
+        [*SOLO_CAMPAIGN, "voice", "apply", str(target), "default"],
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr
@@ -545,7 +560,7 @@ def test_voice_apply_idempotent(tmp_path):
 
 def test_voice_apply_missing_campaign_errors(tmp_path):
     result = subprocess.run(
-        ["solo-campaign", "voice", "apply",
+        [*SOLO_CAMPAIGN, "voice", "apply",
          str(tmp_path / "nonexistent"), "default"],
         capture_output=True, text=True,
     )
@@ -556,12 +571,12 @@ def test_voice_apply_missing_campaign_errors(tmp_path):
 def test_voice_apply_unknown_voice_errors(tmp_path):
     target = tmp_path / "camp"
     subprocess.run(
-        ["solo-campaign", "Camp", str(target),
+        [*SOLO_CAMPAIGN, "Camp", str(target),
          "--skills", "none", "--voice", "default"],
         check=True,
     )
     result = subprocess.run(
-        ["solo-campaign", "voice", "apply", str(target), "nonsense"],
+        [*SOLO_CAMPAIGN, "voice", "apply", str(target), "nonsense"],
         capture_output=True, text=True,
     )
     assert result.returncode != 0
@@ -571,7 +586,7 @@ def test_voice_apply_unknown_voice_errors(tmp_path):
 def test_voice_apply_duplicate_markers_errors(tmp_path):
     target = tmp_path / "camp"
     subprocess.run(
-        ["solo-campaign", "Camp", str(target),
+        [*SOLO_CAMPAIGN, "Camp", str(target),
          "--skills", "none", "--voice", "default"],
         check=True,
     )
@@ -581,7 +596,7 @@ def test_voice_apply_duplicate_markers_errors(tmp_path):
     claude_md.write_text(text + extra)
 
     result = subprocess.run(
-        ["solo-campaign", "voice", "apply", str(target), "default"],
+        [*SOLO_CAMPAIGN, "voice", "apply", str(target), "default"],
         capture_output=True, text=True,
     )
     assert result.returncode != 0

@@ -82,4 +82,3 @@ def test_mythic_state_layout_is_the_same_everywhere():
 
 def test_readme_does_not_use_a_vault_flag():
     assert "--vault" not in read("README.md")
-
