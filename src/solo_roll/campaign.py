@@ -316,121 +316,6 @@ def _scaffold_command(args) -> int:
     return 0
 
 
-OSE_HOOKS = (
-    ("UserPromptSubmit", None, "bash", "inject-state.sh"),
-    ("PreToolUse", "Read|Glob|Grep|Bash", "python3", "guard-dungeon.py"),
-    ("Stop", None, "bash", "journal.sh"),
-)
-
-
-OSE_GITIGNORE_TEMPLATE = "gitignore.template"
-OSE_REQUIRED = (OSE_GITIGNORE_TEMPLATE, "state/clock.json", "state/party.json",
-                "playervault")
-
-
-def _ose_settings(target: Path) -> dict:
-    """Settings for an OSE campaign: referee voice and the three hooks.
-
-    guard-dungeon.py, not a permissions deny rule, is what hides the key. A deny
-    rule would also block the referee subagent, and absolute paths in permission
-    rules do not match anything."""
-    hooks: dict[str, list[dict]] = {}
-    for event, matcher, runner, script in OSE_HOOKS:
-        entry: dict = {"hooks": [{
-            "type": "command",
-            "command": f'{runner} "{target / ".claude/hooks" / script}"',
-        }]}
-        if matcher:
-            entry["matcher"] = matcher
-        hooks.setdefault(event, []).append(entry)
-
-    return {
-        "outputStyle": "referee",
-        "env": {"SOLO_ROLL_DATA": str(target / "data")},
-        "statusLine": {
-            "type": "command",
-            "command": f'bash "{target / ".claude/statusline.sh"}"',
-        },
-        "permissions": {
-            # Paths must be relative. Claude Code does not match absolute
-            # paths in permission rules, and Edit rules cover Write too.
-            "allow": [
-                "Bash(solo-roll:*)",
-                "Read(./rules/**)",
-                "Read(./state/**)",
-                "Read(./playervault/**)",
-                "Read(./module.md)",
-                "Edit(./state/**)",
-                "Edit(./playervault/**)",
-            ],
-            "deny": [],
-        },
-        "hooks": hooks,
-    }
-
-
-def _ose_command(args) -> int:
-    repo_root = _resolve_repo_root()
-    template_dir = repo_root / "templates" / "ose"
-    if not template_dir.is_dir():
-        print(f"error: toolkit install corrupt — {template_dir} not found",
-              file=sys.stderr)
-        return 1
-
-    missing = [p for p in OSE_REQUIRED if not (template_dir / p).exists()]
-    if missing:
-        print(f"error: toolkit install corrupt: {template_dir} lacks "
-              f"{', '.join(missing)}", file=sys.stderr)
-        return 1
-
-    target = Path(args.path).expanduser().resolve()
-    if target.exists():
-        print(f"error: {target} already exists", file=sys.stderr)
-        return 1
-
-    try:
-        shutil.copytree(template_dir, target)
-        if not (template_dir / "rules").is_dir():
-            (target / "rules").mkdir()
-            print("warning: this toolkit checkout has no templates/ose/rules/. "
-                  f"Put the OSE procedure files in {target / 'rules'}; the "
-                  "referee reads them. The CLI and hooks do not.",
-                  file=sys.stderr)
-        (target / OSE_GITIGNORE_TEMPLATE).rename(target / ".gitignore")
-        for name in ("CLAUDE.md", "README.md", "module.md",
-                     "playervault/Character.md"):
-            path = target / name
-            if path.is_file():
-                text = path.read_text()
-                text = text.replace("[CAMPAIGN NAME]", args.name)
-                text = text.replace("[MODULE NAME]", args.module)
-                path.write_text(text)
-
-        for hook in (target / ".claude" / "hooks").glob("*.sh"):
-            hook.chmod(0o755)
-        statusline = target / ".claude" / "statusline.sh"
-        if statusline.is_file():
-            statusline.chmod(0o755)
-
-        clock = target / "state" / "clock.json"
-        state = json.loads(clock.read_text())
-        state["level"] = args.starting_level
-        clock.write_text(json.dumps(state, indent=2) + "\n")
-
-        settings = target / ".claude" / "settings.json"
-        settings.write_text(json.dumps(_ose_settings(target), indent=2) + "\n")
-        _ensure_solo_roll(repo_root)
-    except (CampaignError, FileExistsError, OSError,
-            subprocess.CalledProcessError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-
-    print(f"scaffolded {target}")
-    print("next: convert the module into dungeon/ against "
-          "docs/dungeon-schema.md, then fill in module.md")
-    return 0
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="solo-campaign",
@@ -452,17 +337,6 @@ def main(argv: list[str] | None = None) -> int:
              "(default: 'default'). Use 'none' to skip injection.",
     )
 
-    ose = subparsers.add_parser(
-        "ose", help="Create an OSE dungeon-crawl campaign (referee harness, "
-                    "OSE rules and tables, empty dungeon/)")
-    ose.add_argument("name", help="Display name for the campaign")
-    ose.add_argument("path", help="Target campaign directory (must not exist)")
-    ose.add_argument("--module", default="[MODULE NAME]",
-                     help="Published module this campaign runs")
-    ose.add_argument("--starting-level", type=int, default=1,
-                     help="Dungeon level the party starts on (default 1)")
-    ose.set_defaults(func=_ose_command)
-
     voice_cmd = subparsers.add_parser("voice", help="Voice management")
     voice_subs = voice_cmd.add_subparsers(dest="voice_action")
     voice_subs.add_parser("list", help="List available voices")
@@ -472,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     voice_apply.add_argument("voice_name", help="Voice to inject")
 
     raw = list(sys.argv[1:] if argv is None else argv)
-    known_subs = {"scaffold", "voice", "ose"}
+    known_subs = {"scaffold", "voice"}
     if raw and raw[0] not in known_subs and not raw[0].startswith("-"):
         raw = ["scaffold"] + raw
     args = parser.parse_args(raw)
@@ -481,8 +355,6 @@ def main(argv: list[str] | None = None) -> int:
         return _voice_command(args)
     if args.command == "scaffold":
         return _scaffold_command(args)
-    if args.command == "ose":
-        return _ose_command(args)
     parser.print_help()
     return 2
 

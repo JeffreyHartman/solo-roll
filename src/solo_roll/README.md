@@ -22,10 +22,6 @@ JSON output → set.
 | `solo-roll quickset <id>` | Run a quickset chain (`npc_profile`, `location_profile`, `creature_profile`) |
 | `solo-roll roll <dice>` | Raw dice (e.g. `d10`, `d6`, `d100`) |
 | `solo-roll list [prefix]` | List available tables, optionally under a prefix |
-| `solo-roll turn [--rest] [--init [--force]]` | OSE dungeon turn: clock, light, rest counter, wandering check |
-| `solo-roll check reaction\|morale\|surprise` | OSE reaction, morale, and surprise checks |
-| `solo-roll reveal [ids]` | Lift the fog on the OSE player map (`--hide` puts areas back) |
-| `solo-roll gen-character --class <name>` | Roll an OSE character, 3d6 down the line |
 
 Every subcommand accepts `--seed N` (reproducibility) and `--data DIR` (override data directory).
 
@@ -82,7 +78,7 @@ Ideas for new skills (modular, can be combined):
 `solo-campaign` is Linux/macOS-first. For Windows, manually scaffold a campaign:
 
 ```powershell
-$repo     = "C:\path\to\solo-rpg-toolkit"
+$repo     = "C:\path\to\solo-roll"
 $campaign = "C:\path\to\your\campaign"
 $vault    = "C:\path\to\Obsidian\Solo"
 

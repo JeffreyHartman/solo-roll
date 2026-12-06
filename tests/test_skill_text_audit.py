@@ -1,16 +1,10 @@
-"""Tests that skill, doc and template text matches the code and the rules it
-cites: `PLAYER_VAULT_PATH` use, Ask the Oracle odds, Mythic state layout,
-referee output, `repair_hyphenation` and `load_revealed`.
+"""Tests that skill and doc text matches the code and the rules it cites:
+`PLAYER_VAULT_PATH` use, Ask the Oracle odds, table names and the Mythic state layout.
 
 Each test carries the 2026-11-18 audit finding number where one applies."""
-import json
 import re
 import subprocess
 from pathlib import Path
-
-import pytest
-
-from solo_roll.reveal import RevealError, load_revealed
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
@@ -89,56 +83,3 @@ def test_mythic_state_layout_is_the_same_everywhere():
 def test_readme_does_not_use_a_vault_flag():
     assert "--vault" not in read("README.md")
 
-
-def test_referee_returns_nothing_the_docs_say_it_withholds():
-    """README.md and docs/dungeon-schema.md: the referee returns only what the
-    party perceives, and designer notes are not narrated."""
-    text = read("templates/ose/.claude/agents/referee.md")
-    assert "**Hidden.**" not in text
-    assert "**On contact.**" not in text
-    assert "**Designer note.**" not in text
-
-
-def test_map_viewer_keys_areas_by_string_id():
-    html = read("templates/ose/map/index.html")
-    assert "[String(a.id), a]" in html
-    assert "maskImg.set(String(a.id), im)" in html
-
-
-def test_load_revealed_rejects_a_trailing_comma(tmp_path):
-    path = tmp_path / "revealed.js"
-    path.write_text('window.REVEALED = ["1", "2",];\n')
-    with pytest.raises(RevealError, match="invalid JSON"):
-        load_revealed(path)
-
-
-@pytest.fixture
-def extract_prose():
-    source = read("templates/ose/tools/extract_prose.py")
-    namespace: dict = {}
-    exec(source.split("ap = argparse.ArgumentParser()")[0], namespace)
-    return namespace["repair_hyphenation"]
-
-
-class TestReflowHyphenation:
-    def test_joins_a_word_split_at_a_hyphen(self, extract_prose):
-        assert extract_prose("the ac- tions of") == "the actions of"
-
-    def test_keeps_a_dice_expression_wrapped_after_a_minus(self, extract_prose):
-        assert extract_prose("damage 1d6- 1 points") == "damage 1d6- 1 points"
-
-    def test_keeps_a_wrapped_numeric_range(self, extract_prose):
-        assert extract_prose("rooms 1- 3") == "rooms 1- 3"
-
-
-def test_ose_claude_md_documents_the_two_in_six_modifier():
-    """templates/ose/CLAUDE.md tells the referee to pass `--mod -1` for a
-    2-in-6 search. Audit findings 6 and 7."""
-    assert "--mod -1" in read("templates/ose/CLAUDE.md")
-
-
-def test_ose_claude_md_documents_the_class_minimums():
-    """templates/ose/CLAUDE.md lists the minimums `gen-character` checks.
-    Audit finding 19."""
-    text = read("templates/ose/CLAUDE.md")
-    assert "eligible" in text and "minimum" in text.lower()
