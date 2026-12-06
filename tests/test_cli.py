@@ -1,10 +1,11 @@
 import json
 import subprocess
+import sys
 
 
 def _run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["solo-roll", *args],
+        [sys.executable, "-m", "solo_roll.cli", *args],
         capture_output=True,
         text=True,
     )

@@ -1,20 +1,16 @@
 [project]
 name = "solo-roll"
 version = "0.1.0"
-description = "Deterministic dice, table lookup, and Mythic chart math for the Solo RPG GM Assistant toolkit"
+description = "Dice, table lookups, Mythic GME 2e fate chart math, and a campaign bootstrap for solo RPGs in Claude Code"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
 solo-roll = "solo_roll.cli:main"
 solo-campaign = "solo_roll.campaign:main"
-solo-harness = "solo_roll.harness.cli:main"
-solo-flextale-import = "solo_roll.flextale_import:main"
-solo-ose-import = "solo_roll.ose_import:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "httpx2>=2"]
-harness = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "claude-agent-sdk==0.2.189"]
+dev = ["pytest>=7"]
 
 [build-system]
 requires = ["hatchling"]
