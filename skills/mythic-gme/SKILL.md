@@ -129,17 +129,37 @@ Output: `{"result": "NPC Action"}` (one of 12 categories)
 
 **Step 2 — Event Meaning:**
 
+Pick one meaning table set. A meaning pair rolls d100 two times in that one set. It never mixes two sets.
+
+| Set | Tables rolled | Use it when |
+|---|---|---|
+| `actions` (default) | `action1`, then `action2` | The event is something that happens or someone does. Use this for a random event unless another set fits better. |
+| `descriptions` | `descriptor1`, then `descriptor2` | The event is about how something looks, feels or behaves. |
+| `elements/<name>` | That one table, two times | An Elements table fits the focus, for example `elements/characteract` for an NPC Action. |
+
 ```bash
-solo-roll meaning-pair
+solo-roll meaning-pair                # actions
+solo-roll meaning-pair descriptions
+solo-roll meaning-pair elements/characteract
 ```
 
-Output: `{"action": {"table": "action1", "roll": 87, "result": "Succeed"}, "description": {"table": "descriptor1", "roll": 100, "result": "Yieldingly"}}`
+Output:
+
+```json
+{
+  "set": "actions",
+  "words": [
+    {"table": "action1", "roll": 13, "result": "Betray"},
+    {"table": "action2", "roll": 51, "result": "Leadership"}
+  ]
+}
+```
 
 **Step 3 — Interpret:**
 
 Combine focus + word pair in current fictional context. First natural reading wins. The focus tells you WHAT kind of event; the word pair tells you HOW or WHAT specifically.
 
-Example: Focus = "NPC Action", Action = "Betray", Description = "Ancient" → an NPC you trusted is revealed to have ties to the old enemy faction.
+Example: Focus = "NPC Action", words = "Betray", "Leadership" → the captain you trusted turns the guard against you.
 
 See `event-focus.md` for descriptions of each focus category.
 
@@ -150,10 +170,10 @@ See `event-focus.md` for descriptions of each focus category.
 When you need descriptive detail, flavor, or an answer to a non-binary question:
 
 ```bash
-solo-roll meaning-pair
+solo-roll meaning-pair [actions|descriptions|elements/<name>]
 ```
 
-Interpret the word pair (`action` + `description`) in context. You don't need a full random event — just use the pair as a creative prompt.
+Pick the set as in [Random Event](#random-event) step 2: `actions` for what happens, `descriptions` for how something looks or feels, or the Elements table closest to the question. Interpret the two words in `words` in context. You don't need a full random event — just use the pair as a creative prompt.
 
 **See [Interpretation discipline](#interpretation-discipline) below — it applies to every `meaning-pair` roll, including event meaning, altered-scene inspiration, and detail checks.**
 
@@ -163,7 +183,7 @@ Interpret the word pair (`action` + `description`) in context. You don't need a 
 
 The toolkit ships a library of Mythic 2e themed tables in addition to the default meaning pair.
 
-- **Top-level** (`action1`, `action2`, `descriptor1`, `descriptor2`) — canonical meaning-pair word lists.
+- **Top-level** (`action1`, `action2`, `descriptor1`, `descriptor2`) — the Actions set (`action1` + `action2`) and the Descriptions set (`descriptor1` + `descriptor2`) of meaning tables.
 - **`elements/`** — themed lookup tables for creatures, civilizations, locations, magic, omens, and more.
 - **`mythic/`** — GME mechanics tables (event focus, etc.).
 
@@ -207,7 +227,7 @@ Every `solo-roll meaning-pair` invocation — whether for a Random Event, Altere
 ### The procedure
 
 1. **Roll ONE pair.** Never roll a second pair before attempting to interpret the first.
-2. **Announce the result verbatim.** Quote both words from the JSON output exactly: `"action: Conceal, description: Interestingly"`. The player sees what was rolled.
+2. **Announce the result verbatim.** Quote both words from the JSON output exactly: `"actions: Conceal, Fame"`. The player sees what was rolled.
 3. **Interpret both words as written.** Treat dissonance as a feature: "a grateful threat" is more interesting than "a threat." A first reading that uses both words — even awkwardly — beats a polished reading that uses one.
 4. **If the pair is workable, commit.** Narrate it concretely. Done.
 5. **If the pair is genuinely forced**, you have two options:
@@ -219,7 +239,7 @@ Every `solo-roll meaning-pair` invocation — whether for a Random Event, Altere
 - ❌ Rolling 2+ pairs upfront, then picking words that fit a pre-decided narrative. This is the central failure this section exists to prevent.
 - ❌ Silent discards. If a word doesn't appear in the interpretation, the player must see *why*.
 - ❌ Re-rolling until you get something "cool." Dissonance is the point.
-- ❌ Treating descriptors as optional flavor. A descriptor is half the roll.
+- ❌ Treating the second word as optional flavor. Each word is half the roll.
 
 ### Why this matters
 

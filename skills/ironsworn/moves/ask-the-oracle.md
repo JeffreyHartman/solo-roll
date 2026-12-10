@@ -10,13 +10,13 @@
 
 | Question type | Oracle to use |
 |---|---|
-| What happens? (event, random event, plot turn) | `solo-roll meaning-pair` (action + theme) |
+| What happens? (event, random event, plot turn) | `solo-roll meaning-pair` (Actions: `action1` + `action2`) |
 | Yes or no about a fact? | Yes/No table below (or `solo-roll fate-check` if Mythic is loaded) |
 | What does this place/thing look/feel/sound like? | `solo-roll table elements/terrain` (or location, sound, smell, descriptor) |
 | NPC name? | `solo-roll table elements/names` |
 | Plot complication? | `solo-roll table elements/plottwist` or meaning-pair |
 
-**Do not use meaning-pair for atmosphere or description.** An action+theme pair reads as an event, not sensory detail.
+**Do not use meaning-pair for atmosphere or description.** The default pair (Actions: `action1` + `action2`) reads as an event, not sensory detail.
 
 ---
 
