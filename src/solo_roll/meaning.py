@@ -4,12 +4,13 @@ from typing import Any
 from .rng import DiceSource
 from .tables import roll_table
 
-# Mythic GME 2e: each of these sets is two d100 tables, and an event meaning
-# rolls the first table, then the second.
+# Mythic GME 2e rolls the first table of a set, then the second, and uses
+# Actions for a random event unless the player picks another set.
 MEANING_SETS: dict[str, tuple[str, str]] = {
     "actions": ("action1", "action2"),
     "descriptions": ("descriptor1", "descriptor2"),
 }
+DEFAULT_SET = "actions"
 ELEMENTS_PREFIX = "elements/"
 
 
@@ -25,7 +26,8 @@ def meaning_set_tables(set_name: str) -> tuple[str, str]:
     """
     if set_name in MEANING_SETS:
         return MEANING_SETS[set_name]
-    if set_name.startswith(ELEMENTS_PREFIX) and set_name != ELEMENTS_PREFIX:
+    element = set_name.removeprefix(ELEMENTS_PREFIX)
+    if element != set_name and element and ".." not in element.split("/"):
         return (set_name, set_name)
     choices = ", ".join(MEANING_SETS)
     raise MeaningSetError(

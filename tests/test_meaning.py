@@ -44,7 +44,10 @@ def test_element_table_is_rolled_two_times():
     }
 
 
-@pytest.mark.parametrize("name", ["action1", "mythic/event-focus", "elements/"])
+@pytest.mark.parametrize("name", [
+    "action1", "mythic/event-focus", "elements/", "elements/../action1",
+    "elements/sub/../../mythic/event-focus",
+])
 def test_name_outside_the_sets_and_element_tables_is_refused(name):
     with pytest.raises(MeaningSetError, match="actions, descriptions"):
         roll_meaning_pair(name, DEFAULT_DATA_DIR, ScriptedDice([]))

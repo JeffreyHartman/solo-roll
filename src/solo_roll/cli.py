@@ -8,7 +8,7 @@ from pathlib import Path
 from . import DEFAULT_DATA_DIR, __version__
 from .charts import FateChartError, fate_check, load_fate_chart
 from .dice import DiceError, parse_dice, roll_dice
-from .meaning import MeaningSetError, roll_meaning_pair
+from .meaning import DEFAULT_SET, MEANING_SETS, MeaningSetError, roll_meaning_pair
 from .quicksets import QuicksetDataError, QuicksetNotFoundError, run_quickset
 from .rng import DiceSource, RandomDice
 from .tables import TableDataError, TableNotFoundError, load_table, roll_table
@@ -190,10 +190,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pair = subparsers.add_parser(
         "meaning-pair", help="Roll a Mythic meaning pair from one meaning table set")
+    sets = ", ".join(f"{name} ({' + '.join(tables)})" for name, tables in MEANING_SETS.items())
     p_pair.add_argument(
-        "set", nargs="?", default="actions",
-        help="actions (action1 + action2, the default), descriptions "
-             "(descriptor1 + descriptor2), or an elements/<name> table rolled two times")
+        "set", nargs="?", default=DEFAULT_SET,
+        help=f"{sets}, or an elements/<name> table rolled two times (default {DEFAULT_SET})")
     _add_common_args(p_pair)
     p_pair.set_defaults(func=_cmd_meaning_pair)
 

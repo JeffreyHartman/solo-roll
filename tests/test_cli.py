@@ -95,6 +95,13 @@ def test_meaning_pair_takes_a_set_argument():
     assert [w["table"] for w in payload["words"]] == ["descriptor1", "descriptor2"]
 
 
+def test_meaning_pair_rolls_an_element_table_two_times():
+    result = _run("meaning-pair", "elements/plottwist", "--seed", "0")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert [w["table"] for w in payload["words"]] == ["elements/plottwist"] * 2
+
+
 def test_meaning_pair_unknown_set_exits_1():
     result = _run("meaning-pair", "action1")
     assert result.returncode == 1
