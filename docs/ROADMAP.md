@@ -26,7 +26,7 @@ Wire the existing `skills/mythic-gme/` skill to call `solo-roll` for all dice an
 
 - [x] Rewrite `SKILL.md` — instruct agent to invoke `solo-roll` subcommands instead of imagining dice
 - [x] Fate check flow: `solo-roll fate-check --likelihood X --cf N` → interpret JSON result
-- [x] Meaning pair flow: `solo-roll meaning-pair` → interpret `action` + `description` fields
+- [x] Meaning pair flow: `solo-roll meaning-pair [set]` → interpret the two `words` of one meaning table set
 - [x] Scene test: `solo-roll table` (d10 roll against CF) for altered/interrupted scene
 - [x] Random event: `solo-roll fate-check` doubles detection + `solo-roll table elements/plottwist` (or similar) for event focus
 - [x] Cross-check `data/charts/mythic-fate.json` values against Mythic 2e PDF

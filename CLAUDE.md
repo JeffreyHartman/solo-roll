@@ -25,6 +25,7 @@ src/solo_roll/        # Python package — both CLIs ship here
   dice.py             # dice notation parser + roll_dice
   tables.py           # JSON table loader + roll_table
   charts.py           # Fate chart math + fate_check
+  meaning.py          # Mythic meaning table sets + roll_meaning_pair
   quicksets.py        # Multi-step chain runner
   voices.py           # narrative voice loader + CLAUDE.md injection
 data/
