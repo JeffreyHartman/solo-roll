@@ -78,28 +78,33 @@ def test_fate_check_reproducible_with_seed():
     assert a.stdout == b.stdout
 
 
-def test_meaning_pair_defaults_action1_descriptor1():
+def test_meaning_pair_defaults_to_the_actions_set():
     result = _run("meaning-pair", "--seed", "0")
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
-    assert set(payload.keys()) == {"action", "description"}
-    assert payload["action"]["table"] == "action1"
-    assert payload["description"]["table"] == "descriptor1"
-    for side in ("action", "description"):
-        assert set(payload[side].keys()) >= {"table", "roll", "result"}
+    assert payload["set"] == "actions"
+    assert [w["table"] for w in payload["words"]] == ["action1", "action2"]
+    for word in payload["words"]:
+        assert set(word.keys()) == {"table", "roll", "result"}
 
 
-def test_meaning_pair_custom_tables_flag():
-    result = _run("meaning-pair", "--tables", "action2,descriptor2", "--seed", "0")
+def test_meaning_pair_takes_a_set_argument():
+    result = _run("meaning-pair", "descriptions", "--seed", "0")
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
-    assert payload["action"]["table"] == "action2"
-    assert payload["description"]["table"] == "descriptor2"
+    assert [w["table"] for w in payload["words"]] == ["descriptor1", "descriptor2"]
 
 
-def test_meaning_pair_bad_tables_flag_exits_1():
-    result = _run("meaning-pair", "--tables", "only_one")
+def test_meaning_pair_unknown_set_exits_1():
+    result = _run("meaning-pair", "action1")
     assert result.returncode == 1
+    assert "actions, descriptions" in result.stderr
+
+
+def test_meaning_pair_missing_element_table_exits_1():
+    result = _run("meaning-pair", "elements/nope")
+    assert result.returncode == 1
+    assert "not found" in result.stderr.lower()
 
 
 def test_quickset_npc_profile_runs_end_to_end():

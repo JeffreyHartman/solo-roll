@@ -8,6 +8,7 @@ from pathlib import Path
 from . import DEFAULT_DATA_DIR, __version__
 from .charts import FateChartError, fate_check, load_fate_chart
 from .dice import DiceError, parse_dice, roll_dice
+from .meaning import MeaningSetError, roll_meaning_pair
 from .quicksets import QuicksetDataError, QuicksetNotFoundError, run_quickset
 from .rng import DiceSource, RandomDice
 from .tables import TableDataError, TableNotFoundError, load_table, roll_table
@@ -62,26 +63,14 @@ def _cmd_fate_check(args: argparse.Namespace) -> int:
 
 def _cmd_meaning_pair(args: argparse.Namespace) -> int:
     data_dir = _resolve_data_dir(args.data)
-    tables_arg = args.tables
-    parts = [t.strip() for t in tables_arg.split(",") if t.strip()]
-    if len(parts) != 2:
-        print(f"error: --tables expects two comma-separated names, got {tables_arg!r}", file=sys.stderr)
-        return 1
-    action_name, desc_name = parts
-    dice = _dice(args)
     try:
-        action = roll_table(action_name, data_dir, dice)
-        description = roll_table(desc_name, data_dir, dice)
-    except TableNotFoundError as exc:
+        payload = roll_meaning_pair(args.set, data_dir, _dice(args))
+    except (MeaningSetError, TableNotFoundError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except TableDataError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    payload = {
-        "action":      {"table": action["table"],      "roll": action["roll"],      "result": action["result"]},
-        "description": {"table": description["table"], "roll": description["roll"], "result": description["result"]},
-    }
     print(json.dumps(payload, indent=2))
     return 0
 
@@ -199,9 +188,12 @@ def main(argv: list[str] | None = None) -> int:
     _add_common_args(p_fate)
     p_fate.set_defaults(func=_cmd_fate_check)
 
-    p_pair = subparsers.add_parser("meaning-pair", help="Roll Mythic Meaning Tables (action + descriptor)")
-    p_pair.add_argument("--tables", default="action1,descriptor1",
-                        help="Comma-separated pair of table names (default action1,descriptor1)")
+    p_pair = subparsers.add_parser(
+        "meaning-pair", help="Roll a Mythic meaning pair from one meaning table set")
+    p_pair.add_argument(
+        "set", nargs="?", default="actions",
+        help="actions (action1 + action2, the default), descriptions "
+             "(descriptor1 + descriptor2), or an elements/<name> table rolled two times")
     _add_common_args(p_pair)
     p_pair.set_defaults(func=_cmd_meaning_pair)
 
