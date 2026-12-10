@@ -17,7 +17,7 @@ JSON output → set.
 | Command | Purpose |
 |---|---|
 | `solo-roll table <name>` | Roll a single table (flat or nested, e.g. `elements/plottwist`) |
-| `solo-roll meaning-pair` | Roll Mythic Meaning Tables (action + descriptor) in one call |
+| `solo-roll meaning-pair [set]` | Roll a Mythic meaning pair from one set: `actions` (default), `descriptions`, or an `elements/<name>` table two times |
 | `solo-roll fate-check --likelihood <key> --cf <1..9>` | Full Mythic fate check |
 | `solo-roll quickset <id>` | Run a quickset chain (`npc_profile`, `location_profile`, `creature_profile`) |
 | `solo-roll roll <dice>` | Raw dice (e.g. `d10`, `d6`, `d100`) |
@@ -52,7 +52,7 @@ The **fate chart** values (`data/charts/mythic-fate.json`) match the Mythic 2e b
 
 The **event focus** d100 ranges (`data/tables/mythic/event-focus.json`) also match the book.
 
-The **meaning tables** ship as `action1`, `action2`, `descriptor1`, and `descriptor2`, and the Elements meaning tables ship under `data/tables/elements/`. `solo-roll meaning-pair` reads `action1` and `descriptor1` by default. `--tables` picks other tables.
+The **meaning tables** ship as `action1`, `action2`, `descriptor1`, and `descriptor2`, and the Elements meaning tables ship under `data/tables/elements/`. `solo-roll meaning-pair` rolls the two tables of one set, as the book does. The Actions set is `action1` + `action2`, and the Descriptions set is `descriptor1` + `descriptor2`. An Elements table is one table, rolled two times.
 
 All Mythic 2e content here is based on Mythic Game Master Emulator Second Edition by Tana Pigeon, published by Word Mill Games, and licensed for our use under the [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) license. Find out more at [www.wordmillgames.com](https://www.wordmillgames.com).
 

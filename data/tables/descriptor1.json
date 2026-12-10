@@ -1,7 +1,7 @@
 {
   "name": "descriptor1",
   "display_name": "Descriptor (Meaning Table 1)",
-  "description": "Adverb/descriptor word list (Mythic 2e Meaning Table — Descriptions 1). Default 'description' half of solo-roll meaning-pair.",
+  "description": "Adverb word list (Mythic 2e Meaning Table — Descriptions 1). First word of the Descriptions set that solo-roll meaning-pair rolls with descriptor2.",
   "dice": "d100",
   "source": "Mythic GME 2e, Descriptors Table 1",
   "entries": [

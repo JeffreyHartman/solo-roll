@@ -134,7 +134,7 @@ resolve, not just a mark.
 | NPC name? | `solo-roll table elements/names` |
 | Plot complication? | `solo-roll table elements/plottwist` |
 
-**Do not use meaning-pair for atmosphere or description.** An action+theme pair reads as an event, not sensory detail. If the player asks "what does this waypoint look like?", roll elements tables — not meaning-pair.
+**Do not use meaning-pair for atmosphere or description.** The default pair (Actions: `action1` + `action2`) reads as an event, not sensory detail. If the player asks "what does this waypoint look like?", roll elements tables — not meaning-pair.
 
 ## NPCs
 
